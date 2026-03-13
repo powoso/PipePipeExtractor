@@ -5,9 +5,12 @@ import org.junit.jupiter.api.Test;
 import org.schabi.newpipe.extractor.services.peertube.PeertubeInstance;
 import org.schabi.newpipe.extractor.services.peertube.linkHandler.PeertubeSearchQueryHandlerFactory;
 
+import java.util.Collections;
+
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.schabi.newpipe.extractor.ServiceList.PeerTube;
+import static org.schabi.newpipe.extractor.services.SearchFilterTestUtils.singleSortFilterByName;
 
 public class PeertubeSearchQHTest {
 
@@ -24,7 +27,13 @@ public class PeertubeSearchQHTest {
         assertEquals("https://peertube.mastodon.host/api/v1/search/videos?search=Poifj%26jaijf", PeerTube.getSearchQHFactory().fromQuery("Poifj&jaijf").getUrl());
         assertEquals("https://peertube.mastodon.host/api/v1/search/videos?search=G%C3%BCl%C3%BCm", PeerTube.getSearchQHFactory().fromQuery("Gülüm").getUrl());
         assertEquals("https://peertube.mastodon.host/api/v1/search/videos?search=%3Fj%24%29H%C2%A7B", PeerTube.getSearchQHFactory().fromQuery("?j$)H§B").getUrl());
-        assertEquals("https://sepiasearch.org/api/v1/search/videos?search=%3Fj%24%29H%C2%A7B", PeerTube.getSearchQHFactory().fromQuery("?j$)H§B", singletonList(PeertubeSearchQueryHandlerFactory.SEPIA_VIDEOS), null).getUrl());
-        assertEquals("https://anotherpeertubeindex.com/api/v1/search/videos?search=%3Fj%24%29H%C2%A7B", PeerTube.getSearchQHFactory().fromQuery("?j$)H§B", singletonList(PeertubeSearchQueryHandlerFactory.SEPIA_VIDEOS), null, "https://anotherpeertubeindex.com").getUrl());
+        assertEquals("https://sepiasearch.org/api/v1/search/videos?search=%3Fj%24%29H%C2%A7B",
+                PeerTube.getSearchQHFactory().fromQuery("?j$)H§B", Collections.emptyList(),
+                        singleSortFilterByName(PeerTube.getSearchQHFactory(), "SepiaSearch"))
+                        .getUrl());
+        assertEquals("https://anotherpeertubeindex.com/api/v1/search/videos?search=%3Fj%24%29H%C2%A7B",
+                PeerTube.getSearchQHFactory().fromQuery("?j$)H§B", Collections.emptyList(),
+                        singleSortFilterByName(PeerTube.getSearchQHFactory(), "SepiaSearch"),
+                        "https://anotherpeertubeindex.com").getUrl());
     }
 }

@@ -18,12 +18,13 @@ import org.schabi.newpipe.extractor.services.bilibili.utils;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamInfoItemExtractor;
 import org.schabi.newpipe.extractor.stream.StreamInfoItemsCollector;
+import org.schabi.newpipe.extractor.utils.Utils;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
+import java.net.MalformedURLException;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static org.schabi.newpipe.extractor.services.bilibili.BilibiliService.*;
 
@@ -34,6 +35,58 @@ public class BilibiliPlaylistExtractor extends PlaylistExtractor {
 
     public BilibiliPlaylistExtractor(StreamingService service, ListLinkHandler linkHandler) {
         super(service, linkHandler);
+    }
+
+    @Nullable
+    static String getQueryParameterValue(final String url, final String parameterName) {
+        try {
+            return Utils.getQueryValue(Utils.stringToURL(url), parameterName);
+        } catch (final MalformedURLException e) {
+            return null;
+        }
+    }
+
+    @Nonnull
+    static String getPlaylistName(final String url,
+                                  @Nullable final String type,
+                                  @Nullable final JsonObject data) {
+        final String explicitName = getQueryParameterValue(url, "name");
+        if (!Utils.isNullOrEmpty(explicitName)) {
+            return explicitName;
+        }
+
+        if ("partition".equals(type)) {
+            final String bvid = getQueryParameterValue(url, "bvid");
+            return Utils.isNullOrEmpty(bvid) ? url : bvid;
+        }
+
+        if (data != null) {
+            final JsonObject meta = data.getObject("meta");
+            if (meta != null) {
+                final String metaName = meta.getString("name", "");
+                if (!Utils.isNullOrEmpty(metaName)) {
+                    return metaName;
+                }
+            }
+        }
+
+        final String seriesId = getQueryParameterValue(url, "series_id");
+        if (!Utils.isNullOrEmpty(seriesId)) {
+            return seriesId;
+        }
+
+        final String seasonId = getQueryParameterValue(url, "season_id");
+        if (!Utils.isNullOrEmpty(seasonId)) {
+            return seasonId;
+        }
+
+        return url;
+    }
+
+    @Nonnull
+    static String getPartitionMetadataValue(final String url, final String parameterName) {
+        final String value = getQueryParameterValue(url, parameterName);
+        return value == null ? "" : value;
     }
 
     @Override
@@ -59,20 +112,21 @@ public class BilibiliPlaylistExtractor extends PlaylistExtractor {
     @Nonnull
     @Override
     public String getName() throws ParsingException {
-        return getLinkHandler().getUrl().split("name=")[1].split("&")[0];
+        return getPlaylistName(getLinkHandler().getUrl(), type, data);
     }
 
     @Nonnull
     @Override
     public InfoItemsPage<StreamInfoItem> getInitialPage() throws IOException, ExtractionException {
-        if (type.equals("partition")) {
+        if ("partition".equals(type)) {
             InfoItemsCollector<StreamInfoItem, StreamInfoItemExtractor> collector = new StreamInfoItemsCollector(getServiceId());
             JsonArray relatedArray = data.getArray("data");
             for (int i = 0; i < relatedArray.size(); i++) {
                 collector.commit(
                         new BilibiliRelatedInfoItemExtractor(
-                                relatedArray.getObject(i), getLinkHandler().getUrl().split("bvid=")[1].split("&")[0],
-                                URLDecoder.decode(getLinkHandler().getUrl().split("thumbnail=")[1].split("&")[0], "UTF-8"),
+                                relatedArray.getObject(i),
+                                getPartitionMetadataValue(getLinkHandler().getUrl(), "bvid"),
+                                getThumbnailUrl(),
                                 String.valueOf(i + 1), getUploaderName(), null));
             }
             return new InfoItemsPage<>(collector, null);
@@ -104,32 +158,24 @@ public class BilibiliPlaylistExtractor extends PlaylistExtractor {
 
     @Override
     public String getUploaderUrl() throws ParsingException {
-        if (type.equals("partition")) {
-            try {
-                return URLDecoder.decode(getLinkHandler().getUrl().split("uploaderUrl=")[1].split("&")[0], "UTF-8");
-            } catch (UnsupportedEncodingException e) {
-                return null;
-            }
+        if ("partition".equals(type)) {
+            return getPartitionMetadataValue(getLinkHandler().getUrl(), "uploaderUrl");
         }
         return BilibiliChannelLinkHandlerFactory.baseUrl + utils.getMidFromRecordApiUrl(getLinkHandler().getUrl());
     }
 
     @Override
     public String getUploaderName() throws ParsingException {
-        if (type.equals("partition")) {
-            return getLinkHandler().getUrl().split("uploaderName=")[1].split("&")[0];
+        if ("partition".equals(type)) {
+            return getPartitionMetadataValue(getLinkHandler().getUrl(), "uploaderName");
         }
         return userData.getObject("data").getObject("card").getString("name");
     }
 
     @Override
     public String getUploaderAvatarUrl() throws ParsingException {
-        if (type.equals("partition")) {
-            try {
-                return URLDecoder.decode(getLinkHandler().getUrl().split("uploaderAvatar=")[1].split("&")[0], "UTF-8");
-            } catch (UnsupportedEncodingException e) {
-                return null;
-            }
+        if ("partition".equals(type)) {
+            return getPartitionMetadataValue(getLinkHandler().getUrl(), "uploaderAvatar");
         }
         return userData.getObject("data").getObject("card").getString("face").replace("http:", "https:");
     }
@@ -141,7 +187,7 @@ public class BilibiliPlaylistExtractor extends PlaylistExtractor {
 
     @Override
     public long getStreamCount() throws ParsingException {
-        if (type.equals("partition")) {
+        if ("partition".equals(type)) {
             return data.getArray("data").size();
         }
         return data.getObject("page").getLong("total");
@@ -150,14 +196,9 @@ public class BilibiliPlaylistExtractor extends PlaylistExtractor {
     @Nonnull
     @Override
     public String getThumbnailUrl() throws ParsingException {
-        if (type.equals("partition")) {
-            try {
-                return URLDecoder.decode(getLinkHandler().getUrl().split("thumbnail=")[1].split("&")[0], "UTF-8");
-            } catch (UnsupportedEncodingException e) {
-                return null;
-            }
-        } else {
-            return data.getObject("meta").getString("cover");
+        if ("partition".equals(type)) {
+            return getPartitionMetadataValue(getLinkHandler().getUrl(), "thumbnail");
         }
+        return data.getObject("meta").getString("cover");
     }
 }

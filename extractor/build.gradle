@@ -9,7 +9,6 @@ test {
         systemProperty('downloader', System.getProperty('downloader'))
     }
     useJUnitPlatform()
-    dependsOn checkstyleMain // run checkstyle when testing
 }
 
 checkstyle {

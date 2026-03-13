@@ -212,14 +212,27 @@ public class NiconicoStreamExtractor extends StreamExtractor {
             return Collections.emptyList();
         }
         final List<AudioStream> audioStreams = new ArrayList<>();
-        ArrayList<String> audios = (ArrayList<String>) streamSources.get("audio");
-        for (String audio : audios) {
+        for (final String audio : getAudioPlaylistUrls(streamSources)) {
             String id = RegexUtils.extract(audio, "audio-(.*?)-\\d+kbps");
             audioStreams.add(new AudioStream.Builder().setId("Niconico-" + getId() + "-audio")
                     .setContent(audio, true)
                     .setMediaFormat(MediaFormat.M4A).setQuality(id.split("-")[2].split("kbps")[0]).build());
         }
         return audioStreams;
+    }
+
+    @Nonnull
+    static List<String> getAudioPlaylistUrls(@Nullable final Map<String, List<String>> sources) {
+        if (Utils.isNullOrEmpty(sources)) {
+            return Collections.emptyList();
+        }
+
+        final List<String> audioSources = sources.get("audio");
+        if (Utils.isNullOrEmpty(audioSources)) {
+            return Collections.emptyList();
+        }
+
+        return audioSources;
     }
 
     public void getLiveUrl() throws ExtractionException, IOException, JsonParserException {

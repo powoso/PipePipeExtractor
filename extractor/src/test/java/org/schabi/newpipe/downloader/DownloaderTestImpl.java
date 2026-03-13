@@ -1,11 +1,13 @@
 package org.schabi.newpipe.downloader;
 
 import org.schabi.newpipe.extractor.downloader.Downloader;
+import org.schabi.newpipe.extractor.downloader.CancellableCall;
 import org.schabi.newpipe.extractor.downloader.Request;
 import org.schabi.newpipe.extractor.downloader.Response;
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -87,14 +89,32 @@ public final class DownloaderTestImpl extends Downloader {
         }
 
         final ResponseBody body = response.body();
+        byte[] rawResponseBody = null;
         String responseBodyToReturn = null;
 
         if (body != null) {
-            responseBodyToReturn = body.string();
+            rawResponseBody = body.bytes();
+            responseBodyToReturn = new String(rawResponseBody, StandardCharsets.UTF_8);
         }
 
         final String latestUrl = response.request().url().toString();
         return new Response(response.code(), response.message(), response.headers().toMultimap(),
-                responseBodyToReturn, latestUrl);
+                responseBodyToReturn, rawResponseBody, latestUrl);
+    }
+
+    @Override
+    public CancellableCall executeAsync(@Nonnull final Request request,
+                                        final AsyncCallback callback)
+            throws IOException, ReCaptchaException {
+        final CancellableCall cancellableCall = new CancellableCall(client.newCall(
+                new okhttp3.Request.Builder().url(request.url()).build()));
+        try {
+            callback.onSuccess(execute(request));
+        } catch (final Exception e) {
+            callback.onError(e);
+        } finally {
+            cancellableCall.setFinished();
+        }
+        return cancellableCall;
     }
 }

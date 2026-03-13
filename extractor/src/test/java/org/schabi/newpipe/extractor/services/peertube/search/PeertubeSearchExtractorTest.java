@@ -15,10 +15,13 @@ import org.schabi.newpipe.extractor.services.peertube.linkHandler.PeertubeSearch
 
 import javax.annotation.Nullable;
 
+import java.util.Collections;
+
 import static java.util.Collections.singletonList;
 import static org.schabi.newpipe.extractor.ServiceList.PeerTube;
 import static org.schabi.newpipe.extractor.services.DefaultTests.assertNoDuplicatedItems;
-import static org.schabi.newpipe.extractor.services.peertube.linkHandler.PeertubeSearchQueryHandlerFactory.VIDEOS;
+import static org.schabi.newpipe.extractor.services.SearchFilterTestUtils.singleContentFilterByName;
+import static org.schabi.newpipe.extractor.services.SearchFilterTestUtils.singleSortFilterByName;
 
 public class PeertubeSearchExtractorTest {
 
@@ -54,7 +57,8 @@ public class PeertubeSearchExtractorTest {
             NewPipe.init(DownloaderTestImpl.getInstance());
             // setting instance might break test when running in parallel
             PeerTube.setInstance(new PeertubeInstance("https://framatube.org", "Framatube"));
-            extractor = PeerTube.getSearchExtractor(QUERY, singletonList(PeertubeSearchQueryHandlerFactory.SEPIA_VIDEOS), null);
+            extractor = PeerTube.getSearchExtractor(QUERY, Collections.emptyList(),
+                    singleSortFilterByName(PeerTube.getSearchQHFactory(), "SepiaSearch"));
             extractor.fetchPage();
         }
 
@@ -73,7 +77,9 @@ public class PeertubeSearchExtractorTest {
         @Disabled("Exception in CI: javax.net.ssl.SSLHandshakeException: PKIX path validation failed: java.security.cert.CertPathValidatorException: validity check failed")
         public void duplicatedItemsCheck() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            final SearchExtractor extractor = PeerTube.getSearchExtractor("internet", singletonList(VIDEOS), null);
+            final SearchExtractor extractor = PeerTube.getSearchExtractor("internet",
+                    singleContentFilterByName(PeerTube.getSearchQHFactory(),
+                            PeertubeSearchQueryHandlerFactory.VIDEOS), null);
             extractor.fetchPage();
 
             final InfoItemsPage<InfoItem> page1 = extractor.getInitialPage();

@@ -50,6 +50,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -63,6 +64,18 @@ import static org.schabi.newpipe.extractor.utils.Utils.EMPTY_STRING;
 import static org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty;
 
 public class YoutubeStreamExtractor extends StreamExtractor {
+    private static final List<String> ABSOLUTE_UPLOAD_DATE_PATTERNS = Arrays.asList(
+            "d MMM yyyy",
+            "d MMMM yyyy",
+            "MMM d, yyyy",
+            "MMMM d, yyyy",
+            "MMM d yyyy",
+            "MMMM d yyyy",
+            "d/M/yyyy",
+            "d.M.yyyy",
+            "yyyy-MM-dd"
+    );
+
     private JSONObject dislikeData;
     private JsonObject playerCaptionsTracklistRenderer;
     /*//////////////////////////////////////////////////////////////////////////
@@ -73,6 +86,85 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         DeobfuscateException(final String message, final Throwable cause) {
             super(message, cause);
         }
+    }
+
+    public static void resetDeobfuscationCode() {
+        YoutubeJavaScriptPlayerManager.clearAllCaches();
+    }
+
+    @Nonnull
+    private static List<Locale> getUploadDateLocales(@Nonnull final Localization localization) {
+        final LinkedHashSet<Locale> locales = new LinkedHashSet<>();
+        locales.add(localization.asLocale());
+        locales.add(new Locale(localization.getLanguageCode()));
+        locales.add(Locale.ENGLISH);
+        return new ArrayList<>(locales);
+    }
+
+    @Nonnull
+    private static String normalizeTextualUploadDate(@Nonnull final String textualUploadDate) {
+        String normalizedDate = textualUploadDate.trim();
+        for (final String prefix : Arrays.asList("Premiered on ", "Premiered ",
+                "Published on ", "Streamed live on ", "Started streaming on ")) {
+            if (normalizedDate.startsWith(prefix)) {
+                normalizedDate = normalizedDate.substring(prefix.length()).trim();
+                break;
+            }
+        }
+        return normalizedDate.replaceAll("(?<=\\p{L})\\.(?=\\s|$)", "");
+    }
+
+    @Nullable
+    static LocalDate parseAbsoluteUploadDate(@Nullable final String textualUploadDate,
+                                             @Nonnull final Localization localization) {
+        if (isNullOrEmpty(textualUploadDate)) {
+            return null;
+        }
+
+        final String normalizedDate = normalizeTextualUploadDate(textualUploadDate);
+        for (final Locale locale : getUploadDateLocales(localization)) {
+            for (final String pattern : ABSOLUTE_UPLOAD_DATE_PATTERNS) {
+                try {
+                    return LocalDate.parse(normalizedDate,
+                            new DateTimeFormatterBuilder()
+                                    .parseCaseInsensitive()
+                                    .appendPattern(pattern)
+                                    .toFormatter(locale));
+                } catch (final Exception ignored) {
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
+    private String parseTextualUploadDate(@Nullable final String textualUploadDate) {
+        if (isNullOrEmpty(textualUploadDate)) {
+            return null;
+        }
+
+        final String normalizedDate = normalizeTextualUploadDate(textualUploadDate);
+        final Localization localization = getExtractorLocalization();
+        for (final Localization candidateLocalization : Arrays.asList(localization,
+                new Localization(localization.getLanguageCode()),
+                Localization.fromLocalizationCode("en"))) {
+            try {
+                final OffsetDateTime parsedTime = TimeAgoPatternsManager
+                        .getTimeAgoParserFor(candidateLocalization)
+                        .parse(normalizedDate)
+                        .offsetDateTime();
+                return DateTimeFormatter.ISO_LOCAL_DATE.format(parsedTime);
+            } catch (final Exception ignored) {
+            }
+        }
+
+        final LocalDate absoluteDate = parseAbsoluteUploadDate(normalizedDate, localization);
+        if (absoluteDate != null) {
+            return DateTimeFormatter.ISO_LOCAL_DATE.format(absoluteDate);
+        }
+
+        return null;
     }
 
     /*////////////////////////////////////////////////////////////////////////*/
@@ -173,41 +265,12 @@ public class YoutubeStreamExtractor extends StreamExtractor {
                 getTextFromObject(getVideoPrimaryInfoRenderer().getObject("dateText"));
 
         if (videoPrimaryInfoRendererDateText != null) {
-            if (videoPrimaryInfoRendererDateText.startsWith("Premiered")) {
-                final String time = videoPrimaryInfoRendererDateText.substring(13);
-
-                try { // Premiered 20 hours ago
-                    final TimeAgoParser timeAgoParser = TimeAgoPatternsManager.getTimeAgoParserFor(
-                            Localization.fromLocalizationCode("en"));
-                    final OffsetDateTime parsedTime = timeAgoParser.parse(time).offsetDateTime();
-                    return DateTimeFormatter.ISO_LOCAL_DATE.format(parsedTime);
-                } catch (final Exception ignored) {
-                }
-
-                try { // Premiered Feb 21, 2020
-                    final LocalDate localDate = LocalDate.parse(time,
-                            DateTimeFormatter.ofPattern("MMM dd, yyyy", Locale.ENGLISH));
-                    return DateTimeFormatter.ISO_LOCAL_DATE.format(localDate);
-                } catch (final Exception ignored) {
-                }
-
-                try { // Premiered on 21 Feb 2020
-                    final LocalDate localDate = LocalDate.parse(time,
-                            DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH));
-                    return DateTimeFormatter.ISO_LOCAL_DATE.format(localDate);
-                } catch (final Exception ignored) {
-                }
+            final String parsedUploadDate = parseTextualUploadDate(videoPrimaryInfoRendererDateText);
+            if (parsedUploadDate != null) {
+                return parsedUploadDate;
             }
-
-            try {
-                // TODO: this parses English formatted dates only, we need a better approach to
-                //  parse the textual date
-                final LocalDate localDate = LocalDate.parse(videoPrimaryInfoRendererDateText,
-                        DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH));
-                return DateTimeFormatter.ISO_LOCAL_DATE.format(localDate);
-            } catch (final Exception e) {
-                throw new ParsingException("Could not get upload date", e);
-            }
+            throw new ParsingException("Could not get upload date: "
+                    + videoPrimaryInfoRendererDateText);
         }
 
         throw new ParsingException("Could not get upload date");

@@ -1,6 +1,7 @@
 package org.schabi.newpipe.extractor.services.media_ccc.extractors;
 
 import org.schabi.newpipe.extractor.search.filter.FilterItem;
+import org.schabi.newpipe.extractor.search.filter.Filter;
 import com.grack.nanojson.JsonArray;
 import com.grack.nanojson.JsonObject;
 import com.grack.nanojson.JsonParser;
@@ -45,10 +46,10 @@ public class MediaCCCSearchExtractor extends SearchExtractor {
     }
 
     private FilterItem getContentFilter() {
-        // TODO check if getLinkHandler().getContentFilters() not empty
-        final FilterItem filterItem = getLinkHandler().getContentFilters().get(0);
-
-        return filterItem;
+        if (getLinkHandler().getContentFilters().isEmpty()) {
+            return new FilterItem(Filter.ITEM_IDENTIFIER_UNKNOWN, ALL);
+        }
+        return getLinkHandler().getContentFilters().get(0);
     }
     @Nonnull
     @Override

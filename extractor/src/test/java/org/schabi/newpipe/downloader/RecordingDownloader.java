@@ -2,6 +2,7 @@ package org.schabi.newpipe.downloader;
 
 import com.google.gson.GsonBuilder;
 
+import org.schabi.newpipe.extractor.downloader.CancellableCall;
 import org.schabi.newpipe.extractor.downloader.Downloader;
 import org.schabi.newpipe.extractor.downloader.Request;
 import org.schabi.newpipe.extractor.downloader.Response;
@@ -17,6 +18,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import javax.annotation.Nonnull;
+
+import okhttp3.OkHttpClient;
 
 /**
  * <p>
@@ -77,6 +80,7 @@ class RecordingDownloader extends Downloader {
                 response.responseMessage(),
                 response.responseHeaders(),
                 cleanedResponseBody,
+                response.rawResponseBody(),
                 response.latestUrl()
         );
 
@@ -94,5 +98,21 @@ class RecordingDownloader extends Downloader {
         writer.close();
 
         return response;
+    }
+
+    @Override
+    public CancellableCall executeAsync(@Nonnull final Request request,
+                                        final AsyncCallback callback)
+            throws IOException, ReCaptchaException {
+        final CancellableCall cancellableCall = new CancellableCall(new OkHttpClient().newCall(
+                new okhttp3.Request.Builder().url(request.url()).build()));
+        try {
+            callback.onSuccess(execute(request));
+        } catch (final Exception e) {
+            callback.onError(e);
+        } finally {
+            cancellableCall.setFinished();
+        }
+        return cancellableCall;
     }
 }

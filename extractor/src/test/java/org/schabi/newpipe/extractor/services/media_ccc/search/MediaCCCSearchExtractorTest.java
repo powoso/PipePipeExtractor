@@ -7,13 +7,12 @@ import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.search.SearchExtractor;
 import org.schabi.newpipe.extractor.services.DefaultSearchExtractorTest;
+import org.schabi.newpipe.extractor.services.media_ccc.search.filter.MediaCCCFilters;
 
 import javax.annotation.Nullable;
 
-import static java.util.Collections.singletonList;
 import static org.schabi.newpipe.extractor.ServiceList.MediaCCC;
-import static com.example.newpipesearchfilters.filter.MediaCCCFilters.CONFERENCES;
-import static com.example.newpipesearchfilters.filter.MediaCCCFilters.EVENTS;
+import static org.schabi.newpipe.extractor.services.SearchFilterTestUtils.singleContentFilterByName;
 
 public class MediaCCCSearchExtractorTest {
     public static class All extends DefaultSearchExtractorTest {
@@ -46,7 +45,9 @@ public class MediaCCCSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = MediaCCC.getSearchExtractor(QUERY, singletonList(CONFERENCES), null);
+            extractor = MediaCCC.getSearchExtractor(QUERY,
+                    singleContentFilterByName(MediaCCC.getSearchQHFactory(),
+                            MediaCCCFilters.CONFERENCES), null);
             extractor.fetchPage();
         }
 
@@ -70,7 +71,9 @@ public class MediaCCCSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = MediaCCC.getSearchExtractor(QUERY, singletonList(EVENTS), null);
+            extractor = MediaCCC.getSearchExtractor(QUERY,
+                    singleContentFilterByName(MediaCCC.getSearchQHFactory(),
+                            MediaCCCFilters.EVENTS), null);
             extractor.fetchPage();
         }
 

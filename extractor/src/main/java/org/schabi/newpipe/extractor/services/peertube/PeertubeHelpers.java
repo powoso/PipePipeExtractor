@@ -9,6 +9,9 @@ import java.util.Optional;
 public final class PeertubeHelpers {
     private PeertubeHelpers() { }
     public static Optional<FilterItem> getSepiaFilter(final List<FilterItem> selectedFilters) {
+        if (selectedFilters == null || selectedFilters.isEmpty()) {
+            return Optional.empty();
+        }
         final Optional<FilterItem> sepiaFilter = selectedFilters.stream()
                 .filter(filterItem -> filterItem instanceof PeertubeFilters.PeertubeSepiaFilterItem)
                 .findFirst();
@@ -17,6 +20,9 @@ public final class PeertubeHelpers {
     }
 
     public static Optional<FilterItem> getSpecificFilter(final List<FilterItem> selectedFilters, final Class clazz) {
+        if (selectedFilters == null || selectedFilters.isEmpty()) {
+            return Optional.empty();
+        }
         final Optional<FilterItem> sepiaFilter = selectedFilters.stream()
                 .filter(filterItem -> filterItem.getClass().isInstance(clazz))
                 .findFirst();

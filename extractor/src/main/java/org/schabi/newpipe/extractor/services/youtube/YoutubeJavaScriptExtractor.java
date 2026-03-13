@@ -147,6 +147,26 @@ final class YoutubeJavaScriptExtractor {
     }
 
     @Nonnull
+    static String extractJavaScriptUrl() throws ParsingException {
+        return cleanJavaScriptUrl(extractJavaScriptUrlWithIframeResource());
+    }
+
+    @Nonnull
+    static String extractJavaScriptUrl(@Nonnull final String videoId) throws ParsingException {
+        return cleanJavaScriptUrl(extractJavaScriptUrlWithEmbedWatchPage(videoId));
+    }
+
+    @Nonnull
+    static String extractJavaScriptCode() throws ParsingException {
+        return extractJavaScriptPlayerCode("");
+    }
+
+    @Nonnull
+    static String extractJavaScriptCode(@Nonnull final String videoId) throws ParsingException {
+        return extractJavaScriptPlayerCode(videoId);
+    }
+
+    @Nonnull
     static String extractJavaScriptUrlWithIframeResource() throws ParsingException {
         final String iframeUrl;
         final String iframeContent;

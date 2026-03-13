@@ -197,6 +197,9 @@ YoutubeParsingHelper {
 
     private static String youtubeMusicClientVersion;
 
+    @Nullable
+    private static String visitorDataOverride;
+
     private static boolean clientVersionExtracted = false;
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private static Optional<Boolean> hardcodedClientVersionValid = Optional.empty();
@@ -578,6 +581,11 @@ YoutubeParsingHelper {
         return hardcodedClientVersionValid.get();
     }
 
+    public static boolean areHardcodedClientVersionAndKeyValid()
+            throws IOException, ExtractionException {
+        return isHardcodedClientVersionValid();
+    }
+
 
     private static void extractClientVersionFromSwJs()
             throws IOException, ExtractionException {
@@ -714,6 +722,14 @@ YoutubeParsingHelper {
         clientVersionExtracted = false;
     }
 
+    public static void resetClientVersionAndKey() {
+        resetClientVersion();
+        youtubeMusicClientVersion = null;
+        hardcodedClientVersionValid = Optional.empty();
+        visitorDataOverride = null;
+        YoutubeJavaScriptPlayerManager.clearAllCaches();
+    }
+
     /**
      * <p>
      * <b>Only used in tests.</b>
@@ -721,6 +737,10 @@ YoutubeParsingHelper {
      */
     public static void setNumberGenerator(final Random random) {
         numberGenerator = random;
+    }
+
+    public static void setVisitorData(@Nullable final String visitorData) {
+        visitorDataOverride = visitorData;
     }
 
     public static boolean isHardcodedYoutubeMusicClientVersionValid() throws IOException,
@@ -763,6 +783,11 @@ YoutubeParsingHelper {
         final Response response = getDownloader().post(url, headers, json);
         // Ensure to have a valid response
         return response.responseBody().length() > 500 && response.responseCode() == 200;
+    }
+
+    public static boolean isHardcodedYoutubeMusicKeyValid() throws IOException,
+            ReCaptchaException {
+        return isHardcodedYoutubeMusicClientVersionValid();
     }
 
     public static String getYoutubeMusicClientVersion()
@@ -2309,8 +2334,11 @@ YoutubeParsingHelper {
                 .value("clientScreen", innertubeClientRequestInfo.clientInfo.clientScreen)
                 .value("platform", innertubeClientRequestInfo.deviceInfo.platform);
 
-        if (innertubeClientRequestInfo.clientInfo.visitorData != null) {
-            builder.value("visitorData", innertubeClientRequestInfo.clientInfo.visitorData);
+        final String visitorData = innertubeClientRequestInfo.clientInfo.visitorData != null
+                ? innertubeClientRequestInfo.clientInfo.visitorData
+                : visitorDataOverride;
+        if (visitorData != null) {
+            builder.value("visitorData", visitorData);
         }
 
         if (innertubeClientRequestInfo.deviceInfo.deviceMake != null) {

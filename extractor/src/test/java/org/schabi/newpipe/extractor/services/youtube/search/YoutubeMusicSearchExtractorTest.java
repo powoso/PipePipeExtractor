@@ -18,6 +18,8 @@ import java.net.URLEncoder;
 
 import javax.annotation.Nullable;
 
+import static org.schabi.newpipe.extractor.services.SearchFilterTestUtils.singleContentFilterByName;
+
 // Doesn't work with mocks. Makes request with different `dataToSend` I think
 public class YoutubeMusicSearchExtractorTest {
     public static class MusicSongs extends DefaultSearchExtractorTest {
@@ -27,7 +29,9 @@ public class YoutubeMusicSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(),
+                            YoutubeSearchQueryHandlerFactory.MUSIC_SONGS), null);
             extractor.fetchPage();
         }
 
@@ -49,7 +53,9 @@ public class YoutubeMusicSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_VIDEOS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(),
+                            YoutubeSearchQueryHandlerFactory.MUSIC_VIDEOS), null);
             extractor.fetchPage();
         }
 
@@ -71,7 +77,9 @@ public class YoutubeMusicSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_ALBUMS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(),
+                            YoutubeSearchQueryHandlerFactory.MUSIC_ALBUMS), null);
             extractor.fetchPage();
         }
 
@@ -93,7 +101,9 @@ public class YoutubeMusicSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_PLAYLISTS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(),
+                            YoutubeSearchQueryHandlerFactory.MUSIC_PLAYLISTS), null);
             extractor.fetchPage();
         }
 
@@ -116,7 +126,9 @@ public class YoutubeMusicSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_ARTISTS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(),
+                            YoutubeSearchQueryHandlerFactory.MUSIC_ARTISTS), null);
             extractor.fetchPage();
         }
 
@@ -140,7 +152,9 @@ public class YoutubeMusicSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(),
+                            YoutubeSearchQueryHandlerFactory.MUSIC_SONGS), null);
             extractor.fetchPage();
         }
 
@@ -164,7 +178,9 @@ public class YoutubeMusicSearchExtractorTest {
         @BeforeAll
         public static void setUp() throws Exception {
             NewPipe.init(DownloaderTestImpl.getInstance());
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(),
+                            YoutubeSearchQueryHandlerFactory.MUSIC_SONGS), null);
             extractor.fetchPage();
         }
 

@@ -241,7 +241,8 @@ public class YoutubeChannelExtractorTest {
         @Test
         public void testTabs() throws Exception {
             Set<String> tabs = extractor.getTabs().stream()
-                    .map(linkHandler -> linkHandler.getContentFilters().get(0)).collect(Collectors.toSet());
+                    .map(linkHandler -> linkHandler.getContentFilters().get(0).getName())
+                    .collect(Collectors.toSet());
             assertTrue(tabs.contains(ChannelTabs.PLAYLISTS));
             assertTrue(tabs.contains(ChannelTabs.CHANNELS));
         }
@@ -344,7 +345,8 @@ public class YoutubeChannelExtractorTest {
         @Test
         public void testTabs() throws Exception {
             Set<String> tabs = extractor.getTabs().stream()
-                    .map(linkHandler -> linkHandler.getContentFilters().get(0)).collect(Collectors.toSet());
+                    .map(linkHandler -> linkHandler.getContentFilters().get(0).getName())
+                    .collect(Collectors.toSet());
             assertTrue(tabs.contains(ChannelTabs.PLAYLISTS));
             assertTrue(tabs.contains(ChannelTabs.CHANNELS));
         }
@@ -449,7 +451,8 @@ public class YoutubeChannelExtractorTest {
         @Test
         public void testTabs() throws Exception {
             Set<String> tabs = extractor.getTabs().stream()
-                    .map(linkHandler -> linkHandler.getContentFilters().get(0)).collect(Collectors.toSet());
+                    .map(linkHandler -> linkHandler.getContentFilters().get(0).getName())
+                    .collect(Collectors.toSet());
             assertTrue(tabs.contains(ChannelTabs.PLAYLISTS));
             assertTrue(tabs.contains(ChannelTabs.CHANNELS));
         }
@@ -571,7 +574,8 @@ public class YoutubeChannelExtractorTest {
         @Test
         public void testTabs() throws Exception {
             Set<String> tabs = extractor.getTabs().stream()
-                    .map(linkHandler -> linkHandler.getContentFilters().get(0)).collect(Collectors.toSet());
+                    .map(linkHandler -> linkHandler.getContentFilters().get(0).getName())
+                    .collect(Collectors.toSet());
             assertTrue(tabs.contains(ChannelTabs.PLAYLISTS));
             assertTrue(tabs.contains(ChannelTabs.CHANNELS));
         }
@@ -679,7 +683,8 @@ public class YoutubeChannelExtractorTest {
         @Test
         public void testTabs() throws Exception {
             Set<String> tabs = extractor.getTabs().stream()
-                    .map(linkHandler -> linkHandler.getContentFilters().get(0)).collect(Collectors.toSet());
+                    .map(linkHandler -> linkHandler.getContentFilters().get(0).getName())
+                    .collect(Collectors.toSet());
             assertTrue(tabs.contains(ChannelTabs.PLAYLISTS));
             assertTrue(tabs.contains(ChannelTabs.CHANNELS));
         }
@@ -787,7 +792,8 @@ public class YoutubeChannelExtractorTest {
         @Test
         public void testTabs() throws Exception {
             Set<String> tabs = extractor.getTabs().stream()
-                    .map(linkHandler -> linkHandler.getContentFilters().get(0)).collect(Collectors.toSet());
+                    .map(linkHandler -> linkHandler.getContentFilters().get(0).getName())
+                    .collect(Collectors.toSet());
             assertTrue(tabs.contains(ChannelTabs.SHORTS));
             assertTrue(tabs.contains(ChannelTabs.LIVESTREAMS));
             assertTrue(tabs.contains(ChannelTabs.PLAYLISTS));

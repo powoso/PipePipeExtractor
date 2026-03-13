@@ -38,6 +38,8 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import static org.schabi.newpipe.extractor.services.SearchFilterTestUtils.singleContentFilterByName;
+
 public class YoutubeSearchExtractorTest {
 
     private static final String RESOURCE_PATH = DownloaderFactory.RESOURCE_PATH + "services/youtube/extractor/search/";
@@ -72,7 +74,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "channel"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(CHANNELS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), CHANNELS), null);
             extractor.fetchPage();
         }
 
@@ -96,7 +99,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "playlist"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(PLAYLISTS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), PLAYLISTS), null);
             extractor.fetchPage();
         }
 
@@ -120,7 +124,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "videos"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(VIDEOS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), VIDEOS), null);
             extractor.fetchPage();
         }
 
@@ -146,7 +151,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "suggestions"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(VIDEOS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), VIDEOS), null);
             extractor.fetchPage();
         }
 
@@ -170,7 +176,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "corrected"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(VIDEOS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), VIDEOS), null);
             extractor.fetchPage();
         }
 
@@ -229,7 +236,8 @@ public class YoutubeSearchExtractorTest {
         public void duplicatedItemsCheck() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "paging"));
-            final SearchExtractor extractor = YouTube.getSearchExtractor("cirque du soleil", singletonList(VIDEOS), null);
+            final SearchExtractor extractor = YouTube.getSearchExtractor("cirque du soleil",
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), VIDEOS), null);
             extractor.fetchPage();
 
             final ListExtractor.InfoItemsPage<InfoItem> page1 = extractor.getInitialPage();
@@ -247,7 +255,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "metaInfo"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(VIDEOS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), VIDEOS), null);
             extractor.fetchPage();
         }
 
@@ -283,7 +292,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "verified"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(CHANNELS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), CHANNELS), null);
             extractor.fetchPage();
         }
 
@@ -320,7 +330,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "video_uploader_avatar"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(VIDEOS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), VIDEOS), null);
             extractor.fetchPage();
         }
 
@@ -351,7 +362,8 @@ public class YoutubeSearchExtractorTest {
         public static void setUp() throws Exception {
             YoutubeTestsUtils.ensureStateless();
             NewPipe.init(DownloaderFactory.getDownloader(RESOURCE_PATH + "video_description"));
-            extractor = YouTube.getSearchExtractor(QUERY, singletonList(VIDEOS), null);
+            extractor = YouTube.getSearchExtractor(QUERY,
+                    singleContentFilterByName(YouTube.getSearchQHFactory(), VIDEOS), null);
             extractor.fetchPage();
         }
 
